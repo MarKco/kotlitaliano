@@ -12,9 +12,11 @@ inline fun <reified T> arrayDi(vararg elementi: T): Array<T> = arrayOf(*elementi
 //fun <T> listaDi(vararg elements: T): List<T> = if (elements.size > 0) elements.asList() else emptyList()
 inline fun <reified T>  listaDi(vararg elementi: T): List<T> = listOf(*elementi)
 inline fun <K, V> mappaDi(vararg coppie: Pair<K, V>): Map<K, V> = mapOf(*coppie)
+fun <K, V> mappaDi(vararg coppie: Coppia<K, V>): Map<K, V> = coppie.associate { it.primo to it.secondo }
 inline fun <T> insiemeDi(vararg elementi: T): Set<T> = setOf(*elementi)
 inline fun <T> listaMutabileDi(vararg elementi: T): MutableList<T> = mutableListOf(*elementi)
 inline fun <K, V> mappaMutabileDi(vararg coppie: Pair<K, V>): MutableMap<K, V> = mutableMapOf(*coppie)
+fun <K, V> mappaMutabileDi(vararg coppie: Coppia<K, V>): MutableMap<K, V> = coppie.associateTo(mutableMapOf()) { it.primo to it.secondo }
 inline fun <T> insiemeMutabileDi(vararg elementi: T): MutableSet<T> = mutableSetOf(*elementi)
 
 // Control flow (for demonstration purposes, these redirect to their English counterparts)
@@ -33,6 +35,10 @@ inline fun Boolean.non(): Boolean = !this
 infix fun Boolean.e(altro: Boolean): Boolean = this && altro
 infix fun Boolean.o(altro: Boolean): Boolean = this || altro
 
+// Short-circuit versions, like && and ||: the block runs only when it can change the result
+inline infix fun Boolean.e(altro: () -> Boolean): Boolean = this && altro()
+inline infix fun Boolean.o(altro: () -> Boolean): Boolean = this || altro()
+
 // Object equality
 inline fun <T> T.uguale(ad: T): Boolean = this == ad
 inline fun <T> T.nonUguale(ad: T): Boolean = this != ad
@@ -41,9 +47,9 @@ inline fun <T> T.nonUguale(ad: T): Boolean = this != ad
 inline fun Any.aStringa(): String = this.toString()
 inline fun Any.codiceHash(): Int = this.hashCode()
 
-// Italian-style 'while' loop
-inline fun mentre(condizione: Boolean, azione: () -> Unit) {
-    while (condizione) {
+// Italian-style 'while' loop: the condition is a block, evaluated again before every turn
+inline fun mentre(condizione: () -> Boolean, azione: () -> Unit) {
+    while (condizione()) {
         azione()
     }
 }
